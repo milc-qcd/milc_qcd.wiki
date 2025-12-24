@@ -1,0 +1,120 @@
+## Building the MILC Code
+
+The MILC code includes many applications and utilities. The typical build approach is to build only what is needed, so the general process is as follows:
+
+1. (Optional) Build and install dependencies such as QIO, QMP, QUDA, GRID, LAPACK, PRIMME
+
+2. Select the MILC application and target you wish to build. The list of available targets for a given application can be seen in the `Make_template` in the application directory
+
+3. Add and edit a `Makefile`. An example `Makefile` is included in the top-level milc_qcd directory, so one can do:
+   
+        cd milc_qcd/[application_directory]
+        cp ../Makefile .
+   
+    Edit the `Makefile` as needed or set desired variables via the `make` command in the next step. The default `Makefile`will build with the gnu compiler for double precision and scalar running (no OpenMP, MPI, or GPU). The default optimization and debug flags are `-O3 -g`.
+
+4. Build the target
+   
+        make [target]
+
+In the next subsections, we give more detailed instructions on building for scalar (no communication), MPI, or GPU. As an example, we will build the `ks_spectrum_hisq` target of the `ks_spectrum` application.
+
+### Building for Scalar
+
+[todo]
+
+### Building for OpenMP and MPI
+
+[todo]
+
+### Building for GPU (QUDA)
+
+Note: When building for GPU, we also build for OpenMP (typically) and MPI (necessarily) since the communication with GPUs is performed over MPI.
+
+The QUDA library [GitHub - lattice/quda: QUDA is a library for performing calculations in lattice QCD on GPUs.](https://github.com/lattice/quda) provides support for GPU computations, and it should be built before attempting to build your MILC target. Instructions for obtaining and building QUDA can be found at the QUDA wiki [Home · lattice/quda Wiki · GitHub](https://github.com/lattice/quda/wiki), but we repeat here the typical approach:
+
+Download the develop branch of QUDA:
+
+```
+git clone --branch develop https://github.com/lattice/quda.git
+```
+
+We want to build QUDA in a separate `build` directory, so do:
+
+```
+mkdir build; cd build
+```
+
+Set compile options and build QUDA:
+
+```
+cmake ../quda -DCMAKE_BUILD_TYPE=RELEASE \
+    -DCMAKE_INSTALL_PREFIX=`pwd`/usqcd \
+    -DQUDA_GPU_ARCH=sm_80 \
+    -DQUDA_DIRAC_DEFAULT_OFF=ON -DQUDA_DIRAC_STAGGERED=ON \
+    -DQUDA_FORCE_HISQ=ON -DQUDA_MULTIGRID=OFF -DQUDA_SMEAR_GAUSS_TWOLINK=ON \
+    -DQUDA_QMP=ON -DQUDA_QIO=ON -DQUDA_DOWNLOAD_USQCD=ON \
+    -DCMAKE_C_COMPILER=cc -DCMAKE_CXX_COMPILER=CC \
+
+make -j 32
+make install
+```
+
+Here, we compile QUDA with 32 threads (`make -j 32`), since compilation with a single thread would take a long time. With the flags `-DQUDA_QMP=ON -DQUDA_QIO=ON -DQUDA_DOWNLOAD_USQCD=ON`, the SciDAC packages QIO and QMP will be automatically downloaded and included. The `-DQUDA_GPU_ARCH=sm_80` compiles QUDA for A100 GPUs. This should be changed if you are compiling for a different GPU architecture. For more details see [MILC with QUDA · lattice/quda Wiki · GitHub](https://github.com/lattice/quda/wiki/MILC-with-QUDA#obtaining-and-compiling-quda).
+
+Once QUDA is compiled and installed, you are ready to compile your MILC application. We assume the MILC code is downloaded to a directory `milc_qcd`. Make sure you're in the latest develop branch:
+
+```
+cd milc_qcd/milc_qcd
+git checkout develop
+git pull
+```
+
+Move into the application directory, copy the default `Makefile` into the directory, and prepare for a clean build:
+
+```
+cd ks_spectrum
+cp ../Makefile .
+make clean
+```
+
+Next, edit the `Makefile` variables and compile. The easiest way to do this is via a script like:
+
+```
+# Set paths
+CUDA_PATH_TMP=`which nvcc`
+CUDA_HOME=${CUDA_PATH_TMP/\/bin\/nvcc/}
+QUDA_BUILD=`pwd`/build
+USQCD_BUILD=${QUDA_BUILD}/usqcd
+
+# Edit Make variables and compile
+MY_CC=cc \
+MY_CXX=CC \
+GPU_ARCH="nvidia" \
+OFFLOAD="CUDA" \
+OPT="-O3 -Ofast -g" \
+LDFLAGS="-g " \
+CUDA_HOME=${CUDA_HOME} \
+QUDA_HOME=${QUDA_BUILD} \
+WANTQUDA=true \
+WANT_FN_CG_GPU=true \
+WANT_FL_GPU=true \
+WANT_GF_GPU=true \
+WANT_FF_GPU=true \
+WANT_MIXED_PRECISION_GPU=2 \
+PRECISION=2 \
+WANT_GAUGEFIX_OVR_GPU=true \
+WANT_GSMEAR_GPU=true \
+MPP=true \
+OMP=true \
+WANTQIO=true \
+WANTQMP=true \
+QIOPAR=${USQCD_BUILD} \
+QMPPAR=${USQCD_BUILD} \
+CGEOM="-DFIX_NODE_GEOM -DFIX_IONODE_GEOM" \
+KSCGMULTI="-DKS_MULTICG=HYBRID " \
+CTIME="-DNERSC_TIME -DCGTIME -DFFTIME -DFLTIME -DGFTIME -DREMAP -DPRTIME -DIOTIME -DGS_TIME" \
+make -j 1 ks_spectrum_hisq
+```
+
+The script above assumes an NVIDIA environment. Some variables will need adjustment if running on AMD GPUs. This also assumes compiler variables `cc` and `CC` are defined on the system and point to MPI compilers. On some systems, these may be replaced by `mpicc` and `mpiCC` or `mpic++`.
