@@ -31,5 +31,7 @@ MILC executables take as input a structured file of runtime parameters. The stru
 Commonly used applications include:
 
 * Eigensolvers
-* [[Gauge flow]]
+* Gradient flow
+    1. [[Gauge flow]]
+    2. Fermion flow
 * Gauge generation
