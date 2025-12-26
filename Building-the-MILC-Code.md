@@ -19,15 +19,15 @@ The MILC code includes many applications and utilities. The typical build approa
 
 In the next subsections, we give more detailed instructions on building for scalar (no communication), MPI, or GPU. As an example, we will build the `ks_spectrum_hisq` target of the `ks_spectrum` application.
 
-### Building for Scalar
+## Building for Scalar
 
 [todo]
 
-### Building for OpenMP and MPI
+## Building for OpenMP and MPI
 
 [todo]
 
-### Building for GPU (QUDA)
+## Building for GPU (QUDA)
 
 Note: When building for GPU, we also build for OpenMP (typically) and MPI (necessarily) since the communication with GPUs is performed over MPI.
 
@@ -118,3 +118,21 @@ make -j 1 ks_spectrum_hisq
 ```
 
 The script above assumes an NVIDIA environment. Some variables will need adjustment if running on AMD GPUs. This also assumes compiler variables `cc` and `CC` are defined on the system and point to MPI compilers. On some systems, these may be replaced by `mpicc` and `mpiCC` or `mpic++`.
+
+## Compile Macros for GPU Builds
+
+* `WANTQUDA`: (true/false) Whether to compile with the QUDA library
+* `WANTGRID`: (true/false) Whether to compile with the Grid library
+* `WANTHADRONS`: (true/false) Whether to compile with the Hadrons library
+* `WANT_CL_BCG_GPU`: (true/false) Whether to perform clover inversions on GPU
+* `WANT_FN_CG_GPU`: (true/false) Whether to perform CG inversions on GPU
+* `WANT_GA_GPU`: (true/false) Whether to compute gauge action on GPU
+* `WANT_GF_GPU`: (true/false) Whether to compute the gauge force on GPU
+* `WANT_FL_GPU`: (true/false) Whether to compute the fermion links (e.g. fat links and long links) on GPU
+* `WANT_FF_GPU`: (true/false) Whether to compute the fermion force on GPU
+* `WANT_EIG_GPU`: (true/false) Whether to do eigensolves on GPU
+* `WANT_GSMEAR_GPU`: (true/false) Whether to do Gaussian smearing on GPU
+* `WANT_SHIFT_GPU`: (true/false) Whether to do field shift operations on GPU
+* `WANT_SPIN_TASTE_GPU`: (true/false) Whether to do spin-taste operations on GPU
+* `WANT_GAUGEFIX_OVR_GPU`: (true/false) Whether to do the gauge fixing on GPU
+* `WANT_MIXED_PRECISION_GPU`: (1/2) Whether to drop to single precision where appropriate (=1) or even to half precision (=2). Relevant for mixed precision solves
