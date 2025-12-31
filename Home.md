@@ -19,13 +19,16 @@ git clone --branch develop https://github.com/milc-qcd/milc_qcd.git
 ## Building the MILC Code
 
 * [[Building the MILC Code]]
-    1. [Building for scalar](https://github.com/milc-qcd/milc_qcd/wiki/Building-the-MILC-Code#building-for-scalar)
-    2. [Building for parallel (CPU)](https://github.com/milc-qcd/milc_qcd/wiki/Building-the-MILC-Code#building-for-parallel-CPU)
-    3. [Building for GPU (QUDA)](https://github.com/milc-qcd/milc_qcd/wiki/Building-the-MILC-Code#building-for-gpu-quda)
+    1. [Building MILC for scalar](https://github.com/milc-qcd/milc_qcd/wiki/Building-the-MILC-Code#building-for-scalar)
+    2. [Building QMP and QIO](https://github.com/milc-qcd/milc_qcd/wiki/Building-the-MILC-Code#building-qmp-and-qio)
+    2. [Building MILC for parallel (CPU)](https://github.com/milc-qcd/milc_qcd/wiki/Building-the-MILC-Code#building-for-parallel-CPU)
+    3. [Building MILC for GPU (QUDA)](https://github.com/milc-qcd/milc_qcd/wiki/Building-the-MILC-Code#building-for-gpu-quda)
 
 ## Running the MILC Code
 ​
 MILC executables take as input a structured file of runtime parameters. The structure and content of these input parameter files can differ significantly from application to application, and a good starting point is to look at the sample input files in the `test/` directory of the application you want to use. For example, if you want to use the `ks_spectrum_hisq` target of the `ks_spectrum` application, look at the parameter files `milc_qcd/ks_spectrum/test/ks_spectrum_hisq.*.sample-in`.
+
+Sample build and run scripts for different systems can be found in [milc_qcd/systems](https://github.com/milc-qcd/milc_qcd/tree/develop/systems).
 
 # Applications
 
