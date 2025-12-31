@@ -39,3 +39,4 @@ Commonly used applications include:
     1. [[Gauge flow]]
     2. Fermion flow
 * Gauge generation
+* Spectrum measurements
