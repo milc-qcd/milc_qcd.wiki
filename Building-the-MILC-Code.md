@@ -4,26 +4,55 @@ The MILC code includes many applications and utilities. The typical build approa
 
 1. (Optional) Build and install dependencies such as QIO, QMP, QUDA, GRID, LAPACK, PRIMME
 
-2. Select the MILC application and target you wish to build. The list of available targets for a given application can be seen in the `Make_template` in the application directory
+2. Download MILC. Generally, you'll want to use the `develop` branch of MILC:
+```
+git clone --branch develop https://github.com/milc-qcd/milc_qcd
+```
 
-3. Add and edit a `Makefile`. An example `Makefile` is included in the top-level milc_qcd directory, so one can do:
-   
-        cd milc_qcd/[application_directory]
-        cp ../Makefile .
-   
-    Edit the `Makefile` as needed or set desired variables via the `make` command in the next step. The default `Makefile`will build with the gnu compiler for double precision and scalar running (no OpenMP, MPI, or GPU). The default optimization and debug flags are `-O3 -g`.
+3. Select the MILC application and target you wish to build. The list of available targets for a given application can be seen in the `Make_template` in the application directory
 
-4. Build the target
+4. Add and edit a `Makefile`. An example `Makefile` is included in the top-level milc_qcd directory, so one can do:
+```
+cd milc_qcd/[application_directory]
+cp ../Makefile .
+```
    
-        make [target]
+Edit the `Makefile` as needed or set desired variables via the `make` command in the next step. The default `Makefile`will build with the gnu compiler for double precision and scalar running (no OpenMP, MPI, or GPU). The default optimization and debug flags are `-O3 -g`.
+
+5. Build the target
+```
+make [target]
+```
 
 In the next subsections, we give more detailed instructions on building for scalar (no communication), MPI, or GPU. As an example, we will build the `ks_spectrum_hisq` target of the `ks_spectrum` application.
 
+Note: Sample build and run scripts for different systems can be found in [milc_qcd/systems](https://github.com/milc-qcd/milc_qcd/tree/develop/systems).
+
 ## Building for Scalar
 
-[todo]
+As an example, we show how to build the `ks_spectrum_hisq` target for scalar running. Assuming you have downloaded the `milc_qcd` repository, go to the application directory `ks_spectrum` and copy the top-level `Makefile`:
+```
+cd milc_qcd/ks_spectrum
+cp ../Makefile .
+```
+Compile the target:
+```
+MY_CC=gcc \
+MY_CXX=g++ \
+OPT="-O3 -Ofast -g" \
+LDFLAGS="-g " \
+PRECISION=2 \
+KSCGMULTI="-DKS_MULTICG=HYBRID " \
+CTIME="-DNERSC_TIME -DCGTIME -DFFTIME -DFLTIME -DGFTIME -DREMAP -DPRTIME -DIOTIME -DGS_TIME" \
+make -j 1 ks_spectrum_hisq
+```
+Once compilation has finished, try a test run with a sample lattice:
+```
+cd test
+./../ks_spectrum_hisq ks_spectrum_hisq.fpi.2.sample-in
+```
 
-## Building for OpenMP and MPI
+## Building for Parallel (CPU)
 
 [todo]
 
