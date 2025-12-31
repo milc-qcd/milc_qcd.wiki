@@ -19,8 +19,9 @@ git clone --branch develop https://github.com/milc-qcd/milc_qcd.git
 ## Building the MILC Code
 
 * [[Building the MILC Code]]
-    1. Building for scalar
-    2. [Building for GPU (QUDA)](https://github.com/milc-qcd/milc_qcd/wiki/Building-the-MILC-Code#building-for-gpu-quda)
+    1. [Building for scalar](https://github.com/milc-qcd/milc_qcd/wiki/Building-the-MILC-Code#building-for-scalar)
+    2. [Building for parallel (CPU)](https://github.com/milc-qcd/milc_qcd/wiki/Building-the-MILC-Code#building-for-parallel-CPU)
+    3. [Building for GPU (QUDA)](https://github.com/milc-qcd/milc_qcd/wiki/Building-the-MILC-Code#building-for-gpu-quda)
 
 ## Running the MILC Code
 ​
