@@ -52,9 +52,88 @@ cd test
 ./../ks_spectrum_hisq ks_spectrum_hisq.fpi.2.sample-in
 ```
 
+## Building QMP and QIO
+
+For parallel running, MILC requires the QMP and QIO libraries.
+
+To download and install QMP, you can use a script like:
+```
+# Where to build it
+USQCD_BUILD=`pwd`
+cd ${USQCD_BUILD}
+
+# Download QMP
+mkdir -p qmp-src; cd qmp-src; git clone https://github.com/usqcd-software/qmp.git; cd ..
+
+# Set MPI compilers
+export CC=mpicc
+export CXX=mpicxx
+
+# Build QMP
+mkdir -p build/qmp; cd build/qmp
+../../qmp-src/qmp/configure \
+     --prefix=${USQCD_BUILD}/build/qmp/qmp \
+     --with-qmp-comms-type=MPI \
+     CFLAGS="-O3"
+make
+make install
+cd ../../
+```
+If the build fails, it may be necessary to run `autoreconf -fi` in the `qmp-src/qmp` directory and then trying `make` and `make install` again.
+
+To download and install QIO, you can use a script like:
+```
+# Where to build it
+USQCD_BUILD=`pwd`
+cd ${USQCD_BUILD}
+
+# Download QIO
+mkdir -p qio-src; cd qio-src; git clone --recursive https://github.com/usqcd-software/qio.git;
+cd qio
+bash autogen.sh
+cd ../..
+
+# Set MPI compilers
+export CC=mpicc
+export CXX=mpicxx
+
+# Build QIO
+mkdir -p build/qio; cd build/qio
+../../qio-src/qio/configure \
+     --prefix=${USQCD_BUILD}/build/qio/qio \
+     CFLAGS="-O3" \
+     --with-qmp=${USQCD_BUILD}/build/qmp/qmp \
+     --enable-qmp-route
+make
+make install
+cd ../../
+```
+Note that QIO depends on QMP, so QMP must be build first. Also, when cloning the QIO repository, it is necessary to use a recursive clone to get the QIO dependencies.
+
 ## Building for Parallel (CPU)
 
-[todo]
+As an example, we show how to build the `ks_spectrum_hisq` target for parallel running. This assumes that you have already build QMP and QIO and have downloaded the `milc_qcd` repository. Start by going to the application directory `ks_spectrum` and copying the top-level `Makefile`:
+```
+cd milc_qcd/ks_spectrum
+cp ../Makefile .
+```
+Next, compile the target:
+```
+MY_CC=mpicc \
+OPT="-O3 -Ofast -g" \
+LDFLAGS="-g " \
+PRECISION=2 \
+MPP=true \
+OMP=true \
+WANTQIO=true \
+WANTQMP=true \
+QIOPAR=${USQCD_BUILD}/build/qio/qio \
+QMPPAR=${USQCD_BUILD}/build/qmp/qmp \
+CGEOM="-DFIX_NODE_GEOM -DFIX_IONODE_GEOM" \
+KSCGMULTI="-DKS_MULTICG=HYBRID " \
+CTIME="-DNERSC_TIME -DCGTIME -DFFTIME -DFLTIME -DGFTIME -DREMAP -DPRTIME -DIOTIME -DGS_TIME" \
+make -j 1 ks_spectrum_hisq
+```
 
 ## Building for GPU (QUDA)
 
