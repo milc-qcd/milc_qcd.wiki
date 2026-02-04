@@ -40,3 +40,4 @@ Commonly used applications include:
     2. Fermion flow
 * Gauge generation
 * Spectrum measurements
+    1. [Multi-RHS Solves with ks_spectrum](https://github.com/milc-qcd/milc_qcd/wiki/Multi%E2%80%90RHS-Solves-with-ks_spectrum)
