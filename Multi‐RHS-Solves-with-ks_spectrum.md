@@ -160,3 +160,31 @@ forget_ksprop
 ```
 
 This will solve with 9 RHS (3 colors $\times$ 3 source types) at a time.
+
+## Performance
+
+CG solves with only a single right-hand side are already borderline communication-bound in terms of the halo-exchange in the Dslash. Running CG solves with multiple right-hand sides (MRHS) pushes us well into the communication-bound regime, which limits the performance gain that you should expect with MRHS. For example, on very small systems, we see a ~2x speedup when comparing 3RHS to 1RHS, but this quickly drops to around 1.1x for larger systems.
+
+For best solver performance, one should use mixed precision (double/half), which is enabled by compiling `ks_spectrum` with `WANT_MIXED_PRECISION_GPU=2`. The running should be done with peer-to-peer (P2P) and GPU-direct RDMA (GDR) enabled if possible. You may want to do some empirical tests to determine the best communication partitioning. Given that QUDA is optimized for $x$-fastest (row major) running, it is often better to avoid partitioning the $x$-dimension if possible. We note that empirically, MRHS may be more sensitive to the communication partitioning than 1RHS solves.
+
+#### Benchmarks:
+
+The following benchmarks were performed (Mar. 2026) on Perlmutter using MILC+QUDA. For each case, a total of 12 solves (4 propagators $\times$ 3 colors) are performed with quark mass 0.01555. In all cases, a point source at the origin was used, and `inv_type UML` was used, which results in the ODD parity solves being negligible. The solver used `MAX_MIXED` (i.e. double/half) precision, and the solve criteria was `error_for_propagator 1e-8`.
+
+| Nodes | Lattice Size      | Comms   | 1RHS Solve Time (s) | 1RHS Tflops | 3RHS Solve Time (s) | 3RHS Tflops | MRHS Speedup |
+| ----- | ----------------- | ------- | ------------------- | ----------- | ------------------- | ----------- | ------------ |
+| 1     | $48^3\times 96$   | 1x1x1x4 | 34.6                | 1.73        | 17.8                | 3.39        | 1.94         |
+| 4     | $72^3\times 144$  | 1x2x2x4 | 41.7                | 1.80        | 24.7                | 3.08        | 1.69         |
+| 8     | $80^3\times 160$  | 1x2x2x8 | 37.0                | 1.52        | 29.3                | 1.95        | 1.26         |
+| 16    | $96^3\times 192$  | 1x4x2x8 | 45.9                | 1.32        | 41.0                | 1.50        | 1.12         |
+| 32    | $120^3\times 240$ | 1x4x4x8 | 58.5                | 1.24        | 48.8                | 1.50        | 1.20         |
+
+The solve times are the sum/total over the 12 solves, and the Tflops is the average over the EVEN parity solves. For our largest production lattice:
+
+| Nodes | Lattice Size      | Comms   | 1RHS Solve Time (s) | 1RHS Tflops | 3RHS Solve Time (s) | 3RHS Tflops | MRHS Speedup |
+| ----- | ----------------- | ------- | ------------------- | ----------- | ------------------- | ----------- | ------------ |
+| 27    | $144^3\times 288$ | 3x3x3x4 | 119                 | 1.48        | 109                 | 1.63        | 1.09         |
+| 27    | $144^3\times 288$ | 1x4x3x9 | 108                 | 1.64        | 97.9                | 1.81        | 1.10         |
+| 32    | $144^3\times 288$ | 1x4x4x8 | 96.5                | 1.55        | 88.5                | 1.69        | 1.09         |
+
+In terms of node-hours, the 27-node case with `1x4x3x9` comms partitioning performs the best of the three.
