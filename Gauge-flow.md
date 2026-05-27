@@ -66,8 +66,6 @@ To run symanzik flow, simply replace "wilson" with "symanzik" in the input file.
 
 ## Gauge Flow on GPU (QUDA)
 
-Support for offloading gauge flow to QUDA is preliminary and requires the `quda_gauge_flow` branch of `milc_qcd`.
-
 _Note, MILC and QUDA use different normalization conventions for the plaquette and rectangle observables. One should multiply the QUDA observables by 3.0 to recover the MILC observables._
 
 After compiling QUDA, build the MILC application using a command like:
